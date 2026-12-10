@@ -1,0 +1,12 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Váriaveis de ambiente e Credenciais GCP
+.env
+*credentials*.json,
+sa-key.json,
+.gcloud/
