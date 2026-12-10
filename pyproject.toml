@@ -4,7 +4,11 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "google-cloud-bigquery>=3.47.2",
+    "google-cloud-storage>=3.18.1",
+    "httpx>=0.29.0",
+]
 
 [project.scripts]
 pipelinegcp = "pipelinegcp:main"

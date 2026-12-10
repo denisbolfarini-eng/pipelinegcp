@@ -1,0 +1,17 @@
+main:
+  steps:
+    - run_ingest_job:
+        try:
+          call: googleapis.run.v2.projects.locations.jobs.run
+          args:
+            name: projects/automacoes-507000/locations/us-central1/jobs/pipeline-jobs-ingest
+          result: job_result
+        retry:
+          predicate: ${http.default_retry_predicate}
+          max_retries: 2
+          backoff:
+            initial_delay: 10
+            max_delay: 60
+            multiplier: 2
+    - done:
+        return: ${job_result}
