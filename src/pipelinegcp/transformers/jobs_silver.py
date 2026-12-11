@@ -96,3 +96,109 @@ def transform_arbeitnow_jobs(
         )
 
     return silver_records
+
+
+def transform_github_issues_jobs(
+    raw_issues: list[dict[str, Any]],
+    repo: str = "backend-br/vagas",
+    ingestion_date: date | None = None,
+) -> list[dict[str, Any]]:
+    """Normaliza, deduplica e extrai stacks das vagas do GitHub Issues (Brasil)."""
+    ref_date = (ingestion_date or datetime.now(UTC).date()).isoformat()
+    seen_ids: set[str] = set()
+    silver_records: list[dict[str, Any]] = []
+
+    for issue in raw_issues:
+        job_id = str(issue.get("id", "")).strip()
+        if not job_id or job_id in seen_ids:
+            continue
+        seen_ids.add(job_id)
+
+        title = str(issue.get("title", "")).strip()
+        body = str(issue.get("body") or "")
+        stacks = extract_stacks(f"{title} {body}")
+
+        silver_records.append(
+            {
+                "job_id": job_id,
+                "source": f"github_{repo.replace('/', '_')}",
+                "title": title,
+                "location": "Brasil",
+                "url": str(issue.get("html_url", "")).strip(),
+                "stacks": stacks,
+                "ingestion_date": ref_date,
+            }
+        )
+
+    return silver_records
+
+
+def transform_lever_jobs(
+    raw_jobs: list[dict[str, Any]],
+    company_slug: str,
+    ingestion_date: date | None = None,
+) -> list[dict[str, Any]]:
+    """Normaliza, deduplica e extrai stacks das vagas brutas do Lever."""
+    ref_date = (ingestion_date or datetime.now(UTC).date()).isoformat()
+    seen_ids: set[str] = set()
+    silver_records: list[dict[str, Any]] = []
+
+    for job in raw_jobs:
+        job_id = str(job.get("id", "")).strip()
+        if not job_id or job_id in seen_ids:
+            continue
+        seen_ids.add(job_id)
+
+        title = str(job.get("text", "")).strip()
+        description = str(job.get("descriptionPlain", ""))
+        location = (job.get("categories") or {}).get("location", "")
+        stacks = extract_stacks(f"{title} {description}")
+
+        silver_records.append(
+            {
+                "job_id": job_id,
+                "source": f"lever_{company_slug}",
+                "title": title,
+                "location": str(location).strip(),
+                "url": str(job.get("hostedUrl", "")).strip(),
+                "stacks": stacks,
+                "ingestion_date": ref_date,
+            }
+        )
+
+    return silver_records
+
+
+def transform_adzuna_jobs(
+    raw_jobs: list[dict[str, Any]],
+    ingestion_date: date | None = None,
+) -> list[dict[str, Any]]:
+    """Normaliza, deduplica e extrai stacks das vagas brutas da Adzuna BR."""
+    ref_date = (ingestion_date or datetime.now(UTC).date()).isoformat()
+    seen_ids: set[str] = set()
+    silver_records: list[dict[str, Any]] = []
+
+    for job in raw_jobs:
+        job_id = str(job.get("id", "")).strip()
+        if not job_id or job_id in seen_ids:
+            continue
+        seen_ids.add(job_id)
+
+        title = str(job.get("title", "")).strip()
+        description = str(job.get("description", ""))
+        location = (job.get("location") or {}).get("display_name", "Brasil")
+        stacks = extract_stacks(f"{title} {description}")
+
+        silver_records.append(
+            {
+                "job_id": job_id,
+                "source": "adzuna_br",
+                "title": title,
+                "location": str(location).strip(),
+                "url": str(job.get("redirect_url", "")).strip(),
+                "stacks": stacks,
+                "ingestion_date": ref_date,
+            }
+        )
+
+    return silver_records
