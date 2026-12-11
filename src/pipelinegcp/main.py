@@ -1,6 +1,7 @@
 import logging
 import os
 
+from typing import Any
 from pipelinegcp.extractors.arbeitnow import fetch_arbeitnow_jobs
 from pipelinegcp.extractors.greenhouse import fetch_greenhouse_jobs
 from pipelinegcp.loaders.bq_silver import load_silver_to_bigquery
@@ -27,20 +28,22 @@ def run_pipeline() -> None:
         for s in os.getenv("COMPANY_SLUGS", "quintoandar,stripe,gitlab").split(",")
         if s.strip()
     ]
+    all_silver_records: list[dict[str, Any]] = []
 
     for slug in slugs:
         logger.info("Iniciando Greenhouse para '%s'", slug)
         raw_jobs = fetch_greenhouse_jobs(slug)
         upload_json_to_bronze(raw_jobs, bucket_name, source_name=f"greenhouse_{slug}")
-        silver_records = transform_greenhouse_jobs(raw_jobs, company_slug=slug)
-        load_silver_to_bigquery(silver_records, table_id)
+        all_silver_records.extend(
+            transform_greenhouse_jobs(raw_jobs, company_slug=slug)
+        )
 
     logger.info("Iniciando Arbeitnow")
     arbeitnow_raw = fetch_arbeitnow_jobs()
     upload_json_to_bronze(arbeitnow_raw, bucket_name, source_name="arbeitnow")
-    arbeitnow_silver = transform_arbeitnow_jobs(arbeitnow_raw)
-    load_silver_to_bigquery(arbeitnow_silver, table_id)
+    all_silver_records.extend(transform_arbeitnow_jobs(arbeitnow_raw))
 
+    load_silver_to_bigquery(all_silver_records, table_id)
     logger.info("Pipeline finalizado com sucesso.")
 
 

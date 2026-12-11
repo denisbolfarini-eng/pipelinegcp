@@ -37,10 +37,13 @@ def load_silver_to_bigquery(
         logger.info("Nenhum registro para carregar em %s.", table_id)
         return 0
 
+    partition_suffix = str(records[0]["ingestion_date"]).replace("-", "")
+    partition_table_id = f"{table_id}${partition_suffix}"
+
     bq_client = client or bigquery.Client()
     job_config = bigquery.LoadJobConfig(
         schema=SILVER_SCHEMA,
-        write_disposition=bigquery.WriteDisposition.WRITE_APPEND,
+        write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE,
         time_partitioning=bigquery.TimePartitioning(
             type_=bigquery.TimePartitioningType.DAY,
             field="ingestion_date",
@@ -48,8 +51,10 @@ def load_silver_to_bigquery(
         clustering_fields=["source"],
     )
 
-    load_job = bq_client.load_table_from_json(records, table_id, job_config=job_config)
+    load_job = bq_client.load_table_from_json(
+        records, partition_table_id, job_config=job_config
+    )
     load_job.result()
 
-    logger.info("Carregados %d registros em %s.", len(records), table_id)
+    logger.info("Carregados %d registros em %s.", len(records), partition_table_id)
     return len(records)

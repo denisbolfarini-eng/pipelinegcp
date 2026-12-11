@@ -32,7 +32,9 @@ def fetch_greenhouse_jobs(
 
     if client is None:
         with httpx.Client(timeout=timeout) as new_client:
-            return fetch_greenhouse_jobs(company_slug, client=new_client, timeout=timeout)
+            return fetch_greenhouse_jobs(
+                company_slug, client=new_client, timeout=timeout
+            )
 
     url = GREENHOUSE_API_URL.format(company_slug=company_slug)
     try:

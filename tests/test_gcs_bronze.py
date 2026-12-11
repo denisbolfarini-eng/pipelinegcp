@@ -12,7 +12,10 @@ def test_upload_json_to_bronze_success() -> None:
     mock_bucket = mock_client.bucket.return_value
     mock_blob = mock_bucket.blob.return_value
 
-    sample_jobs = [{"id": 1, "title": "Data Engineer"}, {"id": 2, "title": "Analytics Engineer"}]
+    sample_jobs = [
+        {"id": 1, "title": "Data Engineer"},
+        {"id": 2, "title": "Analytics Engineer"},
+    ]
     ref_date = date(2026, 12, 10)
 
     uri = upload_json_to_bronze(
@@ -28,7 +31,9 @@ def test_upload_json_to_bronze_success() -> None:
     mock_client.bucket.assert_called_once_with("meu-bucket-bronze")
     mock_bucket.blob.assert_called_once_with(expected_path)
 
-    expected_ndjson = '{"id": 1, "title": "Data Engineer"}\n{"id": 2, "title": "Analytics Engineer"}'
+    expected_ndjson = (
+        '{"id": 1, "title": "Data Engineer"}\n{"id": 2, "title": "Analytics Engineer"}'
+    )
     mock_blob.upload_from_string.assert_called_once_with(
         expected_ndjson,
         content_type="application/x-ndjson",

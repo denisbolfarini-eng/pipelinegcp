@@ -1,6 +1,9 @@
 from datetime import date
 
-from pipelinegcp.transformers.jobs_silver import extract_stacks, transform_greenhouse_jobs
+from pipelinegcp.transformers.jobs_silver import (
+    extract_stacks,
+    transform_greenhouse_jobs,
+)
 
 
 def test_extract_stacks() -> None:

@@ -16,8 +16,7 @@ TECH_KEYWORDS: tuple[str, ...] = (
 )
 
 _TECH_PATTERNS: dict[str, re.Pattern[str]] = {
-    tech: re.compile(rf"\b{re.escape(tech)}\b", re.IGNORECASE)
-    for tech in TECH_KEYWORDS
+    tech: re.compile(rf"\b{re.escape(tech)}\b", re.IGNORECASE) for tech in TECH_KEYWORDS
 }
 
 

@@ -49,6 +49,7 @@ def upload_json_to_bronze(
     logger.info("Upload concluído: %d registros salvos em %s", len(data), gcs_uri)
     return gcs_uri
 
+
 def read_companies_config(
     bucket_name: str,
     blob_path: str = "config/greenhouse_companies.json",
